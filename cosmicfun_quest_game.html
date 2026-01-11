@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cosmic Quest - Tricky Questions</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  color: white;
+}
+
+/* Nebula background */
+#nebula {
+  position: fixed;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(0,0,50,0.5), rgba(0,0,0,0.9));
+  animation: moveNebula 60s linear infinite;
+  z-index: -2;
+}
+@keyframes moveNebula {
+  0% { transform: translate(0,0); }
+  50% { transform: translate(-50px,30px); }
+  100% { transform: translate(0,0); }
+}
+
+/* Stars */
+#stars { position: fixed; width: 100%; height: 100%; z-index: -1; }
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 2s infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.2; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.5); }
+}
+
+/* Game container */
+#game-container {
+  position: relative;
+  width: 1000px;
+  height: 600px;
+  margin: 20px auto;
+  border: 2px solid white;
+  background: transparent;
+}
+
+/* CSS Planets */
+.planet {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  position: absolute;
+  box-shadow: 0 0 25px 5px;
+  animation: float 4s ease-in-out infinite alternate;
+  cursor: pointer;
+  text-align: center;
+  line-height: 100px;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+}
+@keyframes float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-20px); }
+}
+
+/* Unique planet colors */
+#planet0 { background: #4caf50; box-shadow: 0 0 30px #4caf50; } /* Start/End */
+#planet1 { background: #f44336; box-shadow: 0 0 30px #f44336; }
+#planet2 { background: #2196f3; box-shadow: 0 0 30px #2196f3; }
+#planet3 { background: #ff9800; box-shadow: 0 0 30px #ff9800; }
+#planet4 { background: #9c27b0; box-shadow: 0 0 30px #9c27b0; }
+#planet5 { background: #00bcd4; box-shadow: 0 0 30px #00bcd4; }
+#planet6 { background: #e91e63; box-shadow: 0 0 30px #e91e63; }
+#planet7 { background: #4caf50; box-shadow: 0 0 30px #4caf50; } /* End same as start */
+
+/* Rings for some planets */
+#planet1::after, #planet3::after, #planet5::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 10px;
+  border: 2px solid rgba(255,255,255,0.5);
+  border-radius: 50%;
+  top: 45px;
+  left: -15px;
+  transform: rotate(25deg);
+}
+
+/* Rover */
+#rover {
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  background: yellow;
+  border-radius: 10px;
+  line-height: 60px;
+  font-size: 24px;
+  text-align: center;
+  transition: left 1s ease, top 1s ease;
+}
+
+/* Portal Spark */
+.portal-spark {
+  width: 25px;
+  height: 25px;
+  background: gold;
+  border-radius: 50%;
+  position: absolute;
+  animation: spark 0.5s ease-out forwards;
+}
+@keyframes spark {
+  0% { opacity: 1; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(2); }
+}
+
+/* UI */
+#question-box {
+  background: rgba(30,30,80,0.9);
+  padding: 20px;
+  border-radius: 10px;
+  width: 500px;
+  margin: 0 auto;
+  margin-top: 15px;
+}
+input, button {
+  font-size: 16px;
+  padding: 8px;
+  margin-top: 10px;
+}
+#status { height: 24px; font-weight: bold; margin-top: 8px; }
+#score { font-weight: bold; font-size: 20px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div id="nebula"></div>
+<div id="stars"></div>
+
+<h1>🚀 Cosmic Quest</h1>
+<div id="score">Score: 0</div>
+
+<div id="game-container">
+  <div class="planet" id="planet0" style="left:50px; top:450px;">Luminara</div>
+  <div class="planet" id="planet1" style="left:200px; top:350px;">Crimson</div>
+  <div class="planet" id="planet2" style="left:350px; top:450px;">Aqua</div>
+  <div class="planet" id="planet3" style="left:500px; top:300px;">Solaris</div>
+  <div class="planet" id="planet4" style="left:650px; top:400px;">Zenith</div>
+  <div class="planet" id="planet5" style="left:800px; top:300px;">Nova</div>
+  <div class="planet" id="planet6" style="left:900px; top:450px;">Orbis</div>
+  <div class="planet" id="planet7" style="left:1050px; top:450px;">Luminara</div>
+  <div id="rover">🚀</div>
+</div>
+
+<div id="question-box">
+  <div id="question">Question appears here</div>
+  <input type="text" id="answer" placeholder="Your answer">
+  <br><button onclick="checkAnswer()">Submit</button>
+  <p id="status"></p>
+</div>
+
+<script>
+// ⭐ Stars ⭐
+const starsContainer = document.getElementById('stars');
+for(let i=0; i<150; i++){
+  const star = document.createElement('div');
+  star.className = 'star';
+  star.style.top = Math.random()*100 + '%';
+  star.style.left = Math.random()*100 + '%';
+  star.style.animationDuration = (1 + Math.random()*2)+'s';
+  starsContainer.appendChild(star);
+}
+
+// ===== Game Logic =====
+let level = 0, score = 0;
+const rover = document.getElementById("rover");
+const positions = [
+  {x:50, y:450},{x:200, y:350},{x:350, y:450},{x:500, y:300},
+  {x:650, y:400},{x:800, y:300},{x:900, y:450},{x:1050, y:450}
+];
+
+// Questions array with tricky questions marked
+const questions = [
+  {q:"Slope of y = 3x + 2?", a:"3", tricky:false},
+  {q:"Vertex x of y = x² -4x +3?", a:"2", tricky:false},
+  {q:"Does y=-2x²+6x+1 open up or down? (up/down)", a:"down", tricky:false},
+  {q:"Axis of symmetry of y = x² +2x -3?", a:"-1", tricky:true},
+  {q:"X-intercepts of y = x² -5x +6?", a:"2,3", tricky:true},
+  {q:"Vertex of y = -x² + 8x -10 (x = ?)", a:"4", tricky:false},
+  {q:"Slope of y = -x +7?", a:"-1", tricky:false},
+  {q:"Axis of symmetry of y = 2x² -8x +5?", a:"2", tricky:false}
+];
+
+function moveRover(){
+  rover.style.left = positions[level].x + "px";
+  rover.style.top = positions[level].y + "px";
+}
+
+function flashPortal(){
+  const spark = document.createElement("div");
+  spark.className = "portal-spark";
+  spark.style.left = (positions[level].x+30)+"px";
+  spark.style.top = (positions[level].y+30)+"px";
+  document.getElementById("game-container").appendChild(spark);
+  setTimeout(()=> spark.remove(), 500);
+}
+
+function loadQuestion(){
+  if(level < questions.length) {
+    document.getElementById("question").innerText = questions[level].q;
+  } else {
+    document.getElementById("question").innerText = "🎉 You finished Cosmic Quest!";
+    document.getElementById("status").innerText = "";
+  }
+}
+
+function checkAnswer(){
+  const userAnswer = document.getElementById("answer").value.trim().toLowerCase();
+  const status = document.getElementById("status");
+  if(level >= questions.length) return;
+
+  const current = questions[level];
+
+  if(userAnswer === current.a) {
+    score += 10;
+    document.getElementById("score").innerText = "Score: " + score;
+    status.innerText = "✅ Correct!";
+    document.getElementById("answer").value = "";
+    flashPortal();
+    level++;
+    moveRover();
+    setTimeout(()=>{ status.innerText=""; loadQuestion(); },800);
+  } else {
+    if(current.tricky){
+      status.innerText = "⚠️ Wrong! You hit a trap zone! Solve another tricky question to continue!";
+      // Optionally: could add an extra tricky question here
+    } else {
+      status.innerText = "❌ Wrong! Try again!";
+    }
+  }
+}
+
+// Initialize
+moveRover();
+loadQuestion();
+</script>
+
+</body>
+</html>
